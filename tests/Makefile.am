@@ -78,6 +78,7 @@ TESTS += \
 	test_tpm2_save_load_state_da_timeout \
 	test_tpm2_save_load_state_locking \
 	test_tpm2_setbuffersize \
+	test_tpm2_smac_save_restore \
 	test_tpm2_volatilestate \
 	test_tpm2_wrongorder \
 	test_tpm2_probe \
@@ -171,6 +172,9 @@ EXTRA_DIST = \
 	data/tpm2state5/tpm2-00.permall \
 	data/tpm2state6/tpm2-00.permall \
 	data/tpm2state7/tpm2-00.permall \
+	data/tpm2state9/tpm2-00.permall \
+	data/tpm2state9b/permanent.bin \
+	data/tpm2state9b/volatile.bin \
 	fileinstall \
 	patches/0001-Deactivate-test-cases-accessing-rootcerts.txt.patch \
 	patches/0002-Implement-powerup-for-swtpm.patch \
@@ -222,6 +226,7 @@ EXTRA_DIST = \
 	_test_tpm2_save_load_state_da_timeout \
 	_test_tpm2_save_load_state_locking \
 	_test_tpm2_setbuffersize \
+	_test_tpm2_smac_save_restore \
 	_test_tpm2_swtpm_bios \
 	_test_tpm2_volatilestate \
 	_test_tpm2_wrongorder \
