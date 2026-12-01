@@ -499,7 +499,7 @@ encode_asn1(datum_t *asn1, asn1_node at)
     asn1->size = 0;
     err = asn1_der_coding(at, "", NULL, (int *)&asn1->size, NULL);
     if (err != ASN1_MEM_ERROR) {
-        fprintf(stderr, "%s @ %u: Error: asn1_der_coding: %s\n",
+        fprintf(stderr, "%s @ %d: Error: asn1_der_coding: %s\n",
                 __func__, __LINE__, asn1_strerror(err));
         return err;
     }
@@ -512,7 +512,7 @@ encode_asn1(datum_t *asn1, asn1_node at)
 
     err = asn1_der_coding(at, "", asn1->data, (int *)&asn1->size, NULL);
     if (err != ASN1_SUCCESS) {
-        fprintf(stderr, "%s @ %u: Error: asn1_der_coding: %s\n",
+        fprintf(stderr, "%s @ %d: Error: asn1_der_coding: %s\n",
                 __func__, __LINE__, asn1_strerror(err));
         free(asn1->data);
         asn1->data = NULL;
