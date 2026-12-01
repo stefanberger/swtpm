@@ -298,13 +298,11 @@ int mainLoop(struct mainLoopParams *mlp, int notify_fd, bool tpm_running)
                 break;
 
             /* Read the command.  The number of bytes is determined by 'paramSize' in the stream */
-            if (rc == 0) {
-                rc = SWTPM_IO_Read(&connection_fd, command, &command_length,
-                                   max_command_length, &mlp->ps);
-                if (rc != 0) {
-                    /* connection broke */
-                    SWTPM_IO_Disconnect(&connection_fd);
-                }
+            rc = SWTPM_IO_Read(&connection_fd, command, &command_length,
+                               max_command_length, &mlp->ps);
+            if (rc != 0) {
+                /* connection broke */
+                SWTPM_IO_Disconnect(&connection_fd);
             }
 
             cmd_offset = 0;
