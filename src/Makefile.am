@@ -25,5 +25,14 @@ tmpfilesdir = $(prefix)/lib/tmpfiles.d
 tmpfiles_DATA = swtpm-tmpfiles.conf
 
 EXTRA_DIST = \
+	cppcheck.mk \
 	swtpm-sysusers.conf \
 	swtpm-tmpfiles.conf
+
+cppcheck:
+	@for dir in $(SUBDIRS); do \
+		test "$$dir" = "selinux" && continue; \
+		$(MAKE) -C $$dir $(AM_MAKEFLAGS) $@ || exit 1; \
+	done
+
+.PHONY: cppcheck

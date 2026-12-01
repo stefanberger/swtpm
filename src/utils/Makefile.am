@@ -28,3 +28,12 @@ libswtpm_utils_la_LDFLAGS = \
 
 libswtpm_utils_la_SOURCES = \
 	swtpm_utils.c
+
+include $(top_srcdir)/src/cppcheck.mk
+
+cppcheck:
+	@$(call cppcheck_common) \
+		$(call cppcheck_flags,$(libswtpm_utils_la_CFLAGS)) \
+		$(addprefix $(srcdir)/,$(filter %.c,$(libswtpm_utils_la_SOURCES)))
+
+.PHONY: cppcheck

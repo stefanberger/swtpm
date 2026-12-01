@@ -57,3 +57,12 @@ EXTRA_DIST = \
 	README
 
 CLEANFILES = *.gcno *.gcda *.gcov
+
+include $(top_srcdir)/src/cppcheck.mk
+
+cppcheck:
+	@$(call cppcheck_common) \
+		$(call cppcheck_flags,$(swtpm_setup_CFLAGS)) \
+		$(addprefix $(srcdir)/,$(filter %.c,$(swtpm_setup_SOURCES)))
+
+.PHONY: cppcheck

@@ -40,3 +40,12 @@ swtpm_localca_LDFLAGS = \
 swtpm_localca_SOURCES = \
 	swtpm_localca.c \
 	swtpm_localca_utils.c
+
+include $(top_srcdir)/src/cppcheck.mk
+
+cppcheck:
+	@$(call cppcheck_common) \
+		$(call cppcheck_flags,$(swtpm_localca_CFLAGS)) \
+		$(addprefix $(srcdir)/,$(filter %.c,$(swtpm_localca_SOURCES)))
+
+.PHONY: cppcheck

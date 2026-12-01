@@ -36,4 +36,7 @@ syntax-check:
 	@cd samples && $(MAKE) syntax-check
 	@cd tests && $(MAKE) syntax-check
 
-.PHONY: selinux-install selinux-uninstall syntax-check
+cppcheck:
+	@cd src && $(MAKE) $(AM_MAKEFLAGS) $@
+
+.PHONY: selinux-install selinux-uninstall syntax-check cppcheck
