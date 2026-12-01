@@ -1553,7 +1553,8 @@ static int parse_profile_options(const char *options, char **json_profile)
         }
         SWTPM_CLOSE(profilefd);
         buffer[buffer_len] = 0;
-        *json_profile = g_steal_pointer(&buffer);
+        *json_profile = buffer;
+        buffer = NULL;
     } else {
         logprintf(STDERR_FILENO,
                   "No profile option parameter given to get a profile\n");
