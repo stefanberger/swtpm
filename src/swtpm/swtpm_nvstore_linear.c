@@ -68,7 +68,7 @@ SWTPM_NVRAM_Linear_SafeResize(const char* uri, uint32_t new_size)
         return TPM_SIZE;
     }
 
-    return rc;
+    return 0;
 }
 
 #define FILE_NR_INVALID 0xffffffff
@@ -164,7 +164,7 @@ SWTPM_NVRAM_Linear_AllocFile(const char *uri, uint32_t file_nr, uint32_t size)
               "(len=%d section=%d)\n",
               file_nr, new_offset, size, section_size);
 
-    return rc;
+    return 0;
 }
 
 /*
