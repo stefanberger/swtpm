@@ -76,7 +76,7 @@
 #include "arch_specifics.h"
 #include "swtpm.h"
 
-#define DEFAULT_TCP_PORT 6546
+#define DEFAULT_TCP_PORT 6546u
 
 #define devtoh32(is_chardev, x) (is_chardev ? x : be32toh(x))
 #define htodev32(is_chardev, x) (is_chardev ? x : htobe32(x))
