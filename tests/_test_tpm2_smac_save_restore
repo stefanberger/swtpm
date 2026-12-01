@@ -1,0 +1,222 @@
+#!/usr/bin/env bash
+
+ROOT=${abs_top_builddir:-$(dirname "$0")/..}
+TESTDIR=${abs_top_testdir:-$(dirname "$0")}
+
+VTPM_NAME="vtpm-test-tpm2-smac"
+SWTPM_DEV_NAME="/dev/${VTPM_NAME}"
+TPM_PATH="$(mktemp -d)" || exit 1
+LOGFILE="${TPM_PATH}/log.txt"
+MY_PERMANENT_STATE_FILE="${TPM_PATH}/perm.bin"
+MY_VOLATILE_STATE_FILE="${TPM_PATH}/vol.bin"
+
+SWTPM_CMD_UNIX_PATH=${TPM_PATH}/unix-cmd.sock
+SWTPM_CTRL_UNIX_PATH=${TPM_PATH}/unix-ctrl.sock
+SWTPM_INTERFACE=${SWTPM_INTERFACE:-cuse}
+
+function cleanup()
+{
+	pid=${SWTPM_PID}
+	if [ -n "$pid" ]; then
+		kill_quiet -9 "$pid"
+	fi
+	rm -rf "$TPM_PATH"
+}
+
+trap "cleanup" EXIT
+
+source "${TESTDIR}/common"
+source "${TESTDIR}/test_common"
+[ "${SWTPM_INTERFACE}" == cuse ] && source "${TESTDIR}/test_cuse"
+
+function save_state()
+{
+	local permanent="$1"
+	local volatile="$2"
+	local logfile="$3"
+
+	if ! run_swtpm_ioctl "${SWTPM_INTERFACE}" --save permanent "$permanent"; then
+		echo "Error: Could not write permanent state file ${permanent}."
+		echo "TPM Logfile:"
+		cat "$logfile"
+		exit 1
+	fi
+	if [ ! -r "$permanent" ]; then
+		echo "Error: Permanent state file $permanent does not exist."
+		echo "TPM Logfile:"
+		cat "$logfile"
+		exit 1
+	fi
+	echo "Saved permanent state."
+
+	if ! run_swtpm_ioctl "${SWTPM_INTERFACE}" --save volatile "$volatile"; then
+		echo "Error: Could not write volatile state file ${volatile}."
+		echo "TPM Logfile:"
+		cat "$logfile"
+		exit 1
+	fi
+	if [ ! -r "$volatile" ]; then
+		echo "Error: Volatile state file $volatile does not exist."
+		echo "TPM Logfile:"
+		cat "$logfile"
+		exit 1
+	fi
+	echo "Saved volatile state."
+}
+
+function restore_state()
+{
+	local permanent="$1"
+	local volatile="$2"
+	local logfile="$3"
+
+	# Stop the TPM; this will not shut it down
+	if ! run_swtpm_ioctl "${SWTPM_INTERFACE}" --stop; then
+		echo "Error: Could not stop the ${SWTPM_INTERFACE} TPM."
+		echo "TPM Logfile:"
+		cat "$logfile"
+		exit 1
+	fi
+
+	# load state into the TPM
+	if ! run_swtpm_ioctl "${SWTPM_INTERFACE}" --load permanent "$permanent"; then
+		echo "Could not load permanent state into vTPM"
+		echo "TPM Logfile:"
+		cat "$logfile"
+		exit 1
+	fi
+	echo "Loaded permanent state."
+
+	if ! run_swtpm_ioctl "${SWTPM_INTERFACE}" --load volatile "$volatile"; then
+		echo "Could not load volatile state into vTPM"
+		echo "TPM Logfile:"
+		cat "$logfile"
+		exit 1
+	fi
+	echo "Loaded volatile state."
+
+	# Init the TPM
+	if ! run_swtpm_ioctl "${SWTPM_INTERFACE}" -i; then
+		echo "TPM Init failed."
+		echo "TPM Logfile:"
+		cat "$logfile"
+		exit 1
+	fi
+	return 0
+}
+
+# copy all the state files to get expected result
+cp "${TESTDIR}"/data/tpm2state9/* "${TPM_PATH}"
+
+TPM_PATH=$TPM_PATH run_swtpm "${SWTPM_INTERFACE}" \
+	--log "file=${LOGFILE}" \
+	--tpm2 \
+	--flags not-need-init,startup-clear
+
+if ! kill_quiet -0 "${SWTPM_PID}"; then
+	echo "Error: ${SWTPM_INTERFACE} TPM did not start."
+	exit 1
+fi
+
+if ! kill_quiet -0 "${SWTPM_PID}" 2>/dev/null; then
+	echo "Error: ${SWTPM_INTERFACE} TPM not running anymore after INIT."
+	exit 1
+fi
+
+#cp "${TPM_PATH}"/* "${TESTDIR}/data/tpm2state9/"
+
+# TPM2_CreateLoaded SYMCIPHER with TPM_NULL (0x10)
+RES=$(swtpm_cmd_tx "${SWTPM_INTERFACE}" '\x80\x02\x00\x00\x00\x35\x00\x00\x01\x91\x40\x00\x00\x01\x00\x00\x00\x09\x40\x00\x00\x09\x00\x00\x00\x00\x00\x00\x04\x00\x00\x00\x00\x00\x12\x00\x25\x00\x0b\x00\x06\x04\x60\x00\x00\x00\x06\x00\x80\x00\x10\x00\x00')
+#echo "CreateLoaded result: ${RES}"
+if [ "${#RES}" -ne 339 ]; then
+	echo "Did not get expected result from TPM2_CreateLoaded"
+	echo "${RES}"
+	exit 1
+fi
+
+# MAC_Start with CMAC (0x3f)
+RES=$(swtpm_cmd_tx "${SWTPM_INTERFACE}" '\x80\x02\x00\x00\x00\x1F\x00\x00\x01\x5B\x80\x00\x00\x00\x00\x00\x00\x09\x40\x00\x00\x09\x00\x00\x00\x00\x00\x00\x00\x00\x3F')
+#echo "MAC_Start: ${RES}"
+if [ "${#RES}" -ne 69 ]; then
+	echo "Did not get expected result from TPM2_MAC_Start"
+	echo "${RES}"
+	exit 1
+fi
+
+save_state "$MY_PERMANENT_STATE_FILE" "$MY_VOLATILE_STATE_FILE" "$LOGFILE"
+#cp $MY_PERMANENT_STATE_FILE "${TESTDIR}/data/tpm2state9b/permanent.bin"
+#cp $MY_VOLATILE_STATE_FILE "${TESTDIR}/data/tpm2state9b/volatile.bin"
+rm -f "${TPM_PATH}"/tpm2-00.permall
+
+# Init the TPM
+if ! run_swtpm_ioctl "${SWTPM_INTERFACE}" -i; then
+	echo "TPM Init failed."
+	echo "TPM Logfile:"
+	cat "$LOGFILE"
+	exit 1
+fi
+
+if [ ! -f "${TPM_PATH}"/tpm2-00.permall ]; then
+	echo "TPM did not create new tpm2-00.permall file."
+	exit 1
+fi
+
+restore_state "$MY_PERMANENT_STATE_FILE" "$MY_VOLATILE_STATE_FILE" "$LOGFILE"
+
+RES=$(swtpm_cmd_tx "${SWTPM_INTERFACE}" '\x80\x02\x00\x00\x00\x20\x00\x00\x01\x5c\x80\x00\x00\x01\x00\x00\x00\x09\x40\x00\x00\x09\x00\x00\x00\x00\x00\x00\x03\x66\x66\x0a')
+#echo "SequenceUpdate: ${RES}"
+if [ "${#RES}" -ne 57 ]; then
+	echo "Did not get expected result from TPM2_SequenceUpdate"
+	echo "${RES}"
+	exit 1
+fi
+
+RES=$(swtpm_cmd_tx "${SWTPM_INTERFACE}" '\x80\x02\x00\x00\x00\x21\x00\x00\x01\x3E\x80\x00\x00\x01\x00\x00\x00\x09\x40\x00\x00\x09\x00\x00\x00\x00\x00\x00\x00\x40\x00\x00\x07')
+#echo "SequenceComplete: ${RES}"
+exp_res=" 80 02 00 00 00 2d 00 00 00 00 00 00 00 1a 00 10 0c d7 ee 8d 11 7a 4f 4a 7f 49 6e 6d 74 24 a4 7c 80 24 40 00 00 07 00 00 00 00 01 00 00"
+if [ "${exp_res}" != "${RES}" ]; then
+	echo "Unexpected response from TPM2_SequenceComplete"
+	echo "actual  : '${RES}'"
+	echo "expected: '${exp_res}'"
+	exit 1
+fi
+
+echo "Test 1: Ok"
+
+# Resume with state created with an older version of libtpms
+
+restore_state "${TESTDIR}/data/tpm2state9b/permanent.bin" "${TESTDIR}/data/tpm2state9b/volatile.bin" "$LOGFILE"
+save_state "$MY_PERMANENT_STATE_FILE" "$MY_VOLATILE_STATE_FILE" "$LOGFILE"
+restore_state "$MY_PERMANENT_STATE_FILE" "$MY_VOLATILE_STATE_FILE" "$LOGFILE"
+
+RES=$(swtpm_cmd_tx "${SWTPM_INTERFACE}" '\x80\x02\x00\x00\x00\x20\x00\x00\x01\x5c\x80\x00\x00\x01\x00\x00\x00\x09\x40\x00\x00\x09\x00\x00\x00\x00\x00\x00\x03\x66\x66\x0a')
+#echo "SequenceUpdate: ${RES}"
+if [ "${#RES}" -ne 57 ]; then
+	echo "Did not get expected result from TPM2_SequenceUpdate"
+	echo "${RES}"
+	exit 1
+fi
+
+RES=$(swtpm_cmd_tx "${SWTPM_INTERFACE}" '\x80\x02\x00\x00\x00\x21\x00\x00\x01\x3E\x80\x00\x00\x01\x00\x00\x00\x09\x40\x00\x00\x09\x00\x00\x00\x00\x00\x00\x00\x40\x00\x00\x07')
+#echo "SequenceComplete: ${RES}"
+exp_res=" 80 02 00 00 00 2d 00 00 00 00 00 00 00 1a 00 10 0c d7 ee 8d 11 7a 4f 4a 7f 49 6e 6d 74 24 a4 7c 80 24 40 00 00 07 00 00 00 00 01 00 00"
+if [ "${exp_res}" != "${RES}" ]; then
+	echo "Unexpected response from SequenceComplete"
+	echo "actual  : '${RES}'"
+	echo "expected: '${exp_res}'"
+	exit 1
+fi
+
+if ! run_swtpm_ioctl "${SWTPM_INTERFACE}" -s; then
+	echo "Error: Could not shut down the ${SWTPM_INTERFACE} TPM."
+	exit 1
+fi
+
+if wait_process_gone "${SWTPM_PID}" 4; then
+	echo "Error: ${SWTPM_INTERFACE} TPM should not be running anymore."
+	exit 1
+fi
+
+echo "Test 2: Ok"
+
+exit 0
