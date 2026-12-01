@@ -164,7 +164,16 @@ swtpm_cuse_LDADD = \
 	$(GTHREAD_LIBS) \
 	$(LIBTPMS_LIBS)
 
-AM_CPPFLAGS   = 
+AM_CPPFLAGS   =
 LDADD         = -ltpms
 
 CLEANFILES = *.gcno *.gcda *.gcov
+
+include $(top_srcdir)/src/cppcheck.mk
+
+cppcheck:
+	@$(call cppcheck_common) \
+		$(call cppcheck_flags,$(libswtpm_libtpms_la_CFLAGS) $(swtpm_CFLAGS) $(swtpm_cuse_CFLAGS)) \
+		$(addprefix $(srcdir)/,$(sort $(filter %.c,$(libswtpm_libtpms_la_SOURCES) $(swtpm_SOURCES) $(swtpm_cuse_SOURCES))))
+
+.PHONY: cppcheck
