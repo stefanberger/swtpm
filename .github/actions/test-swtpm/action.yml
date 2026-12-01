@@ -36,11 +36,14 @@ runs:
         popd
         ./autogen.sh ${CONFIG}
         ${SUDO} make clean
-        export SWTPM_TEST_EXPENSIVE=${SWTPM_TEST_EXPENSIVE:-1}
-        export SWTPM_TEST_IBMTSS2=${SWTPM_TEST_IBMTSS2:-0}
-        export SWTPM_TEST_STORE_VOLATILE=${SWTPM_TEST_STORE_VOLATILE:-0}
         set +e
-        ${SUDO:+${SUDO} -E} make -j$(${NPROC:-nproc}) ${CHECK} VERBOSE=1
+        ${SUDO} env \
+          SWTPM_TEST_EXPENSIVE=${SWTPM_TEST_EXPENSIVE:-1} \
+          SWTPM_TEST_IBMTSS2=${SWTPM_TEST_IBMTSS2:-0} \
+          SWTPM_TEST_STORE_VOLATILE=${SWTPM_TEST_STORE_VOLATILE:-0} \
+          ASAN_OPTIONS="${ASAN_OPTIONS}" \
+          UBSAN_OPTIONS="${UBSAN_OPTIONS}" \
+          make -j$(${NPROC:-nproc}) ${CHECK} VERBOSE=1
         if [ $? -ne 0 ]; then
           for f in swtpm/tests/*.log; do echo ">>>>>>> $f <<<<<<<"; tail -n 50 $f; done
           exit 1
