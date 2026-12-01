@@ -91,3 +91,13 @@ EXTRA_DIST = \
 	swtpmcuse.te
 
 CLEANFILES = *.pp *.pp.bz2 swtpm_libvirt.if swtpm_svirt.if *.fc $(top_srcdir)/src/selinux/tmp
+
+# In out-of-tree builds the policy sources get copied into the build directory
+# (see the %.pp rule); remove them on distclean but never in an in-tree build.
+distclean-local:
+	@srcdir=$$(CDPATH= cd -P "$(abs_srcdir)" && pwd -P) || exit 1; \
+	builddir=$$(CDPATH= cd -P "$(abs_builddir)" && pwd -P) || exit 1; \
+	if test "$$srcdir" != "$$builddir"; then \
+		$(RM) swtpm.if swtpm.te swtpm_libvirt.te swtpm_svirt.te \
+		      swtpmcuse.if swtpmcuse.te; \
+	fi
