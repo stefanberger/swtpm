@@ -74,7 +74,7 @@
 /* Default logging goes to stderr */
 gchar *gl_LOGFILE = NULL;
 
-#define DEFAULT_RSA_KEYSIZE 2048
+#define DEFAULT_RSA_KEYSIZE 2048u
 
 #define DEFAULT_EK1KEYALGO "rsa2048"
 #define DEFAULT_EK2KEYALGO "ecc_nist_p384"
