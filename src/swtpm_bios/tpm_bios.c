@@ -64,7 +64,7 @@
 
 #define MIN(A, B) ((A) < (B) ? (A) : (B))
 
-#define DEFAULT_TCP_PORT 6545
+#define DEFAULT_TCP_PORT 6545u
 
 static char *g_tpm_device; /* e.g., /dev/tpm0 */
 
