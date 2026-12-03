@@ -373,8 +373,8 @@ create_ecc_from_x_and_y(unsigned char *ecc_x, unsigned int ecc_x_len,
 {
     EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "EC", NULL);
     OSSL_PARAM_BLD *bld = OSSL_PARAM_BLD_new();
-    g_autofree unsigned char *buffer = NULL;
     g_autofree char *curve = NULL;
+    unsigned char *buffer = NULL;
     EVP_PKEY *pubkey = NULL;
     OSSL_PARAM *params = NULL;
     size_t exp_len;
@@ -420,6 +420,7 @@ create_ecc_from_x_and_y(unsigned char *ecc_x, unsigned int ecc_x_len,
         "Could not create %s key\n", curve);
 
 cleanup:
+    g_free(buffer);
     OSSL_PARAM_BLD_free(bld);
     OSSL_PARAM_free(params);
     EVP_PKEY_CTX_free(ctx);
