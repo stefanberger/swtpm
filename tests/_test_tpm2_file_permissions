@@ -108,6 +108,7 @@ if [ "${SWTPM_INTERFACE}" != "cuse" ]; then
 		echo "File ownership for logfile is wrong."
 		echo "Expected: ${TESTUSER} ${TESTGROUP}"
 		echo "Actual  : ${fileowner}"
+		exit 1
 	fi
 
 	fileowner="$(get_fileowner_names "${PIDFILE}")"
@@ -115,6 +116,7 @@ if [ "${SWTPM_INTERFACE}" != "cuse" ]; then
 		echo "File ownership for pidfile is wrong."
 		echo "Expected: ${TESTUSER} ${TESTGROUP}"
 		echo "Actual  : ${fileowner}"
+		exit 1
 	fi
 fi
 

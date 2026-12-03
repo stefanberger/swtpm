@@ -163,6 +163,7 @@ function test_nvram_state()
 			if [ "$res" -ne 1 ]; then
 				echo "Error: nvread did not show expected results"
 				cat "$TMPFILE"
+				exit 1
 			fi
 
 			if "${TOOLSPATH}/${PREFIX}nvwrite" \
@@ -193,6 +194,7 @@ function test_nvram_state()
 			echo "Error: Counter has unexpected value."
 			echo "       expected: $exp"
 			echo "       actual  : $act"
+			exit 1
 		fi
 	fi
 }

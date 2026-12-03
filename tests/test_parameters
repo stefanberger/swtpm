@@ -110,15 +110,17 @@ for (( i=0; i<${#PARAMETERS[*]}; i++)); do
 	# and no such sequences in encrypted state.
 	nullseq="$(od -t x1 -A n < "$TPMDIR/tpm-00.permall" | tr -d '\n' | tr -s ' ' |
 			grep "00 00 00 00")"
-	if [[ "$params}" =~ (keyfile|pwdfile) ]]; then
+	if [[ "${params}" =~ (keyfile|pwdfile) ]]; then
 		if [ -n "${nullseq}" ]; then
 			echo "ERROR: State file is not encrypted with" \
 			     "parameters '${params}'"
+			exit 1
 		fi
 	else
 		if [ -z "${nullseq}" ]; then
 			echo "ERROR: State must not be encrypted with" \
 			     "parameters '${params}'"
+			exit 1
 		fi
 	fi
 

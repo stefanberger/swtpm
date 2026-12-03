@@ -116,7 +116,7 @@ PID=$!
 
 if wait_port_open $PORT $PID 4; then
 	echo "Test 1 failed: TPM did not open port $PORT"
-	exit
+	exit 1
 fi
 
 exec 20<&1-; exec 21<&2-
