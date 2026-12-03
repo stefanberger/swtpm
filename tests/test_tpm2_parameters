@@ -137,11 +137,13 @@ for (( i=0; i<${#PARAMETERS[*]}; i++)); do
 		if [ -n "${nullseq}" ]; then
 			echo "ERROR: State file is not encrypted with" \
 			     "parameters '${params}'"
+			exit 1
 		fi
 	else
 		if [ -z "${nullseq}" ]; then
 			echo "ERROR: State must not be encrypted with" \
 			     "parameters '${params}'"
+			exit 1
 		fi
 	fi
 
