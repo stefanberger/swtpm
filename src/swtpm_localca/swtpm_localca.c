@@ -288,7 +288,8 @@ static int get_next_serial(const gchar *certserial, const gchar *lockfile,
 
     if (access(certserial, R_OK) != 0) {
         get_random_serial(serialbuffer, 20);
-        write_file(certserial, (unsigned char *)serialbuffer, 20);
+        if (write_file(certserial, (unsigned char *)serialbuffer, 20) != 0)
+            goto error;
     }
     if (read_file(certserial, &buffer, &buffer_len) != 0)
         goto error;
@@ -318,7 +319,12 @@ new_serial:
         serialbuffer[buffer_len] = 0;
     }
     *serial_str = g_strdup(serialbuffer);
-    write_file(certserial, (unsigned char *)*serial_str, strlen(*serial_str));
+    if (write_file(certserial, (unsigned char *)*serial_str, strlen(*serial_str)) != 0) {
+        g_free(*serial_str);
+        *serial_str = NULL;
+        mpz_clear(serial);
+        goto error;
+    }
     ret = 0;
 
     mpz_clear(serial);
