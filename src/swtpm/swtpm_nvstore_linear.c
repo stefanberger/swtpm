@@ -461,7 +461,13 @@ SWTPM_NVRAM_Prepare_Linear(const char *uri)
         state.hdr->hdrsize = htole16(sizeof(struct nvram_linear_hdr));
         memset(&state.hdr->files, 0, sizeof(state.hdr->files));
 
-        SWTPM_NVRAM_Linear_FlushHeader(uri);
+        rc = SWTPM_NVRAM_Linear_FlushHeader(uri);
+        if (rc) {
+            logprintf(STDERR_FILENO,
+                      "SWTPM_NVRAM_PrepareLinear: Could not flush header\n");
+            SWTPM_NVRAM_Cleanup_Linear();
+            return rc;
+        }
 
     } else {
         /* assume valid state found */
