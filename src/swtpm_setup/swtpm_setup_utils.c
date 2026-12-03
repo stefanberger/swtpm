@@ -91,8 +91,8 @@ int create_config_files(gboolean overwrite, gboolean root_flag,
     g_autofree gchar *platform_model = NULL;
     g_autoptr(GError) error = NULL;
     gboolean delete_files = FALSE;
-    g_auto(GStrv) configfiles = NULL;
-    g_auto(GStrv) filedata = NULL;
+    gchar **configfiles = NULL;
+    gchar **filedata = NULL;
     struct utsname utsname;
     int ret = 1;
     size_t i;
@@ -200,5 +200,8 @@ error:
     }
 
 out:
+    g_strfreev(configfiles);
+    g_strfreev(filedata);
+
     return ret;
 }
