@@ -1732,7 +1732,12 @@ static int parse_pcap_options(const char *options, struct pcap_state *ps)
 
     pcap_state_flags_set(ps, pcap_flags);
     pcap_state_fd_set(ps, fd);
-    pcap_file_new(ps);
+    if (pcap_file_new(ps) < 0) {
+        logprintf(STDERR_FILENO,
+                  "Could not write the header to the pcap file\n");
+        option_values_free(ovs);
+        return -1;
+    }
 
     option_values_free(ovs);
 
