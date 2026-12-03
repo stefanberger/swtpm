@@ -63,6 +63,32 @@ jobs:
           ./autogen.sh --with-openssl --prefix=/usr --with-cuse --disable-tests
           make cppcheck
 
+  clang-analyze:
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run make clang-analyze
+        shell: bash
+        run: |
+          apt-get -y update
+          apt-get -y install automake autoconf libtool pkg-config libssl-dev \
+            make bash libtasn1-dev libglib2.0-dev \
+            libjson-glib-dev libgmp-dev libseccomp-dev libfuse-dev \
+            clang git gcc
+          # The analyzed source code includes the libtpms header files
+          git clone https://github.com/stefanberger/libtpms
+          pushd libtpms
+            ./autogen.sh --with-openssl --prefix=/usr --with-tpm2
+            make -j$(nproc)
+            make install
+          popd
+          ./autogen.sh --with-openssl --prefix=/usr --with-cuse --disable-tests
+          make clang-analyze
+
   test-distcheck:
     runs-on: ubuntu-24.04
     container:
