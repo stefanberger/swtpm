@@ -36,4 +36,10 @@ cppcheck:
 		$(call cppcheck_flags,$(libswtpm_utils_la_CFLAGS)) \
 		$(addprefix $(srcdir)/,$(filter %.c,$(libswtpm_utils_la_SOURCES)))
 
-.PHONY: cppcheck
+include $(top_srcdir)/src/clang-analyze.mk
+
+clang-analyze:
+	@$(call clang_analyze,$(libswtpm_utils_la_CFLAGS),\
+		$(addprefix $(srcdir)/,$(filter %.c,$(libswtpm_utils_la_SOURCES))))
+
+.PHONY: cppcheck clang-analyze
