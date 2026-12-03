@@ -2613,9 +2613,9 @@ static int swtpm_tpm12_take_ownership(struct swtpm *self, const unsigned char ow
 #endif
     int ret = 1;
     const EVP_MD *sha1 = EVP_sha1();
-    g_autofree unsigned char *enc_owner_auth = g_malloc(pubek_len);
+    unsigned char *enc_owner_auth = g_malloc(pubek_len);
     size_t enc_owner_auth_len = pubek_len;
-    g_autofree unsigned char *enc_srk_auth = g_malloc(pubek_len);
+    unsigned char *enc_srk_auth = g_malloc(pubek_len);
     size_t enc_srk_auth_len = pubek_len;
     uint32_t auth_handle;
     unsigned char nonce_even[SHA_DIGEST_LENGTH];
@@ -2811,6 +2811,8 @@ static int swtpm_tpm12_take_ownership(struct swtpm *self, const unsigned char ow
                    NULL, NULL, TPM_DURATION_LONG);
 
 error:
+    g_free(enc_owner_auth);
+    g_free(enc_srk_auth);
     EVP_PKEY_free(pkey);
     EVP_PKEY_CTX_free(ctx);
 #if OPENSSL_VERSION_NUMBER >= 0x30000000L
@@ -2831,6 +2833,8 @@ error_free_pkey:
     EVP_PKEY_CTX_free(ctx);
 #endif
     EVP_PKEY_free(pkey);
+    g_free(enc_owner_auth);
+    g_free(enc_srk_auth);
 
     return 1;
 }
