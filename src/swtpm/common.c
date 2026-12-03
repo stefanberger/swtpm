@@ -1714,6 +1714,11 @@ static int parse_pcap_options(const char *options, struct pcap_state *ps)
                       strerror(errno));
             goto error;
         }
+    } else {
+        /* fd < 0 */
+        logprintf(STDERR_FILENO,
+                  "pcap option did neither have a valid filename nor a file descriptor\n");
+        goto error;
     }
 
     if (fchmod(fd, mode) < 0) {
