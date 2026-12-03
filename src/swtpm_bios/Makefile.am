@@ -38,4 +38,10 @@ cppcheck:
 		$(call cppcheck_flags,$(swtpm_bios_CFLAGS)) \
 		$(addprefix $(srcdir)/,$(filter %.c,$(swtpm_bios_SOURCES)))
 
-.PHONY: cppcheck
+include $(top_srcdir)/src/clang-analyze.mk
+
+clang-analyze:
+	@$(call clang_analyze,$(swtpm_bios_CFLAGS),\
+		$(addprefix $(srcdir)/,$(filter %.c,$(swtpm_bios_SOURCES))))
+
+.PHONY: cppcheck clang-analyze

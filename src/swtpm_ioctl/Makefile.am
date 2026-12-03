@@ -37,4 +37,10 @@ cppcheck:
 		$(call cppcheck_flags,$(swtpm_ioctl_CFLAGS)) \
 		$(addprefix $(srcdir)/,$(filter %.c,$(swtpm_ioctl_SOURCES)))
 
-.PHONY: cppcheck
+include $(top_srcdir)/src/clang-analyze.mk
+
+clang-analyze:
+	@$(call clang_analyze,$(swtpm_ioctl_CFLAGS),\
+		$(addprefix $(srcdir)/,$(filter %.c,$(swtpm_ioctl_SOURCES))))
+
+.PHONY: cppcheck clang-analyze

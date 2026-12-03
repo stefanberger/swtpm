@@ -176,4 +176,10 @@ cppcheck:
 		$(call cppcheck_flags,$(libswtpm_libtpms_la_CFLAGS) $(swtpm_CFLAGS) $(swtpm_cuse_CFLAGS)) \
 		$(addprefix $(srcdir)/,$(sort $(filter %.c,$(libswtpm_libtpms_la_SOURCES) $(swtpm_SOURCES) $(swtpm_cuse_SOURCES))))
 
-.PHONY: cppcheck
+include $(top_srcdir)/src/clang-analyze.mk
+
+clang-analyze:
+	@$(call clang_analyze,$(libswtpm_libtpms_la_CFLAGS) $(swtpm_CFLAGS) $(swtpm_cuse_CFLAGS),\
+		$(addprefix $(srcdir)/,$(sort $(filter %.c,$(libswtpm_libtpms_la_SOURCES) $(swtpm_SOURCES) $(swtpm_cuse_SOURCES)))))
+
+.PHONY: cppcheck clang-analyze

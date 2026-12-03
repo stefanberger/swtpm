@@ -39,4 +39,7 @@ syntax-check:
 cppcheck:
 	@cd src && $(MAKE) $(AM_MAKEFLAGS) $@
 
-.PHONY: selinux-install selinux-uninstall syntax-check cppcheck
+clang-analyze:
+	@cd src && $(MAKE) $(AM_MAKEFLAGS) $@
+
+.PHONY: selinux-install selinux-uninstall syntax-check cppcheck clang-analyze
