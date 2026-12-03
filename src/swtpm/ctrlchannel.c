@@ -239,7 +239,8 @@ static int ctrlchannel_return_state(ptm_getstate *pgs, int fd,
     return fd;
 }
 
-static int ctrlchannel_receive_state(ptm_setstate_priv *pss, ssize_t n, int fd)
+static int ctrlchannel_receive_state(ptm_setstate_priv *pss, ssize_t n, int fd,
+                                     bool drain_fd_only)
 {
     uint32_t blobtype = be32toh(pss->u.req.type);
     uint32_t tpm_number = 0;
@@ -257,7 +258,7 @@ static int ctrlchannel_receive_state(ptm_setstate_priv *pss, ssize_t n, int fd)
         goto err_send_resp;
     }
 
-    if (blob_length > 0) {
+    if (!drain_fd_only && blob_length > 0) {
         blob = malloc(blob_length);
         if (!blob) {
             logprintf(STDERR_FILENO,
@@ -284,7 +285,10 @@ static int ctrlchannel_receive_state(ptm_setstate_priv *pss, ssize_t n, int fd)
             res = TPM_BAD_PARAMETER;
             goto err_send_resp;
         }
-        memcpy(&blob[offset], pss->u.req.data, n);
+        if (blob) {
+            /* if drain_fd_only then no copying is necessary */
+            memcpy(&blob[offset], pss->u.req.data, n);
+        }
         offset += n;
         remain -= n;
         if (remain) {
@@ -303,17 +307,20 @@ static int ctrlchannel_receive_state(ptm_setstate_priv *pss, ssize_t n, int fd)
     }
 
 set_state:
-    res = SWTPM_NVRAM_SetStateBlob(blob, blob_length, is_encrypted,
-                                   tpm_number, blobtype);
+    if (!drain_fd_only)
+        res = SWTPM_NVRAM_SetStateBlob(blob, blob_length, is_encrypted,
+                                       tpm_number, blobtype);
 
 err_send_resp:
-    pss->u.resp.tpm_result = htobe32(res);
-    n = write_full(fd, pss, sizeof(pss->u.resp.tpm_result));
-    if (n < 0 || (size_t)n != sizeof(pss->u.resp.tpm_result)) {
-        logprintf(STDERR_FILENO,
-                  "Error: Could not send response: %s\n", strerror(errno));
-        close(fd);
-        fd = -1;
+    if (!drain_fd_only) {
+        pss->u.resp.tpm_result = htobe32(res);
+        n = write_full(fd, pss, sizeof(pss->u.resp.tpm_result));
+        if (n < 0 || (size_t)n != sizeof(pss->u.resp.tpm_result)) {
+            logprintf(STDERR_FILENO,
+                      "Error: Could not send response: %s\n", strerror(errno));
+            close(fd);
+            fd = -1;
+        }
     }
 
 err_fd_broken:
@@ -857,16 +864,18 @@ int ctrlchannel_process_fd(int fd,
         if (*tpm_running)
             goto err_running;
 
-        /* tpm state dir must be set */
-        SWTPM_NVRAM_Init();
-        if ((*terminate = !mainloop_ensure_locked_storage(mlp)))
-            goto err_io;
-
         pss = (ptm_setstate_priv *)input.body;
         if (n < (ssize_t)offsetof(ptm_setstate_priv, u.req.data)) /* rw */
             goto err_bad_input;
 
-        return ctrlchannel_receive_state(pss, n, fd);
+        /* tpm state dir must be set */
+        if (SWTPM_NVRAM_Init() != TPM_SUCCESS ||
+            (*terminate = !mainloop_ensure_locked_storage(mlp))) {
+            fd = ctrlchannel_receive_state(pss, n, fd, /* drain_fd_only */ true);
+            goto err_io;
+        }
+
+        return ctrlchannel_receive_state(pss, n, fd, false);
 
     case CMD_GET_CONFIG:
         if (n != 0) /* wo */
