@@ -703,6 +703,21 @@ static void SWTPM_GetIvec(const unsigned char *data, uint32_t length,
 }
 
 /*
+ * Set up a tlv_data that takes ownership of the allocated buffer @ptr. The
+ * fields are assigned individually rather than through a compound literal so
+ * that static analyzers can follow the ownership transfer of @ptr.
+ */
+static void
+SWTPM_NVRAM_TLVDataOwn(tlv_data *td, uint16_t tag, uint32_t length,
+                       unsigned char *ptr)
+{
+    td->tlv.tag = tag;
+    td->tlv.length = length;
+    td->is_const_ptr = false;
+    td->u.ptr = ptr;
+}
+
+/*
  * SWTPM_CalcHMAC
  *
  * @in: input buffer to calculate HMAC on
@@ -738,7 +753,7 @@ SWTPM_CalcHMAC(const unsigned char *in, uint32_t in_length,
     buffer = malloc(md_len);
 
     if (buffer) {
-        *td = TLV_DATA(TAG_HMAC, md_len, buffer);
+        SWTPM_NVRAM_TLVDataOwn(td, TAG_HMAC, md_len, buffer);
         memcpy(buffer, md, md_len);
     } else {
        logprintf(STDOUT_FILENO,
@@ -878,7 +893,7 @@ SWTPM_NVRAM_EncryptData(const encryptionkey *key,
             rc = SWTPM_CalcHMAC(tmp_data, tmp_length, &td[1], &key->symkey,
                                 td[2].u.const_ptr, td[2].tlv.length);
             if (rc == 0) {
-                td[0] = TLV_DATA(tag_encrypted_data, tmp_length, tmp_data);
+                SWTPM_NVRAM_TLVDataOwn(&td[0], tag_encrypted_data, tmp_length, tmp_data);
                 /* in case we couldn't get an IV */
                 *td_len = (irc == 0) ? 3 : 2;
                 tmp_data = NULL;
@@ -1210,7 +1225,7 @@ TPM_RESULT SWTPM_NVRAM_GetStateBlob(unsigned char **data,
             flags |= BLOB_FLAG_ENCRYPTED_256BIT_KEY;
     } else {
         *is_encrypted = FALSE;
-        td[0] = TLV_DATA(TAG_DATA, plain_len, plain);
+        SWTPM_NVRAM_TLVDataOwn(&td[0], TAG_DATA, plain_len, plain);
         plain = NULL;
         td_len = 1;
     }
@@ -1238,7 +1253,7 @@ TPM_RESULT SWTPM_NVRAM_GetStateBlob(unsigned char **data,
         if (res)
             goto err_exit;
     } else {
-        td[0] = TLV_DATA(TAG_MIGRATION_DATA, buffer_len, buffer);
+        SWTPM_NVRAM_TLVDataOwn(&td[0], TAG_MIGRATION_DATA, buffer_len, buffer);
         buffer = NULL;
         td_len = 1;
     }
