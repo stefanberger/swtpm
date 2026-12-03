@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 #include <time.h>
 #include <unistd.h>
 #include <netinet/ip.h>
@@ -108,20 +109,21 @@ static void calc_ip_checksum(struct packet *packet)
 static void calc_tcp_checksum(struct packet *packet,
                               void *payload, size_t payload_len)
 {
-    struct {
+    struct pseudo {
         uint32_t saddr;
         uint32_t daddr;
         uint8_t  reserved;
         uint8_t  protocol;
         uint16_t tcpseglength;
-    } pseudo = {
+    } __attribute__((packed)) pseudo;
+    uint32_t check;
+
+    pseudo = (struct pseudo){
         .saddr = packet->iphdr.ip_src.s_addr,
         .daddr = packet->iphdr.ip_dst.s_addr,
-        .reserved = 0,
         .protocol = packet->iphdr.ip_p,
         .tcpseglength = htons(sizeof(struct tcphdr) + payload_len),
     };
-    uint32_t check;
 
     packet->tcphdr.th_sum = 0;
 
