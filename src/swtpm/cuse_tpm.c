@@ -1423,8 +1423,9 @@ static void ptm_ioctl(fuse_req_t req, int cmd, void *arg,
             goto error_running;
 
         /* tpm state dir must be set */
-        SWTPM_NVRAM_Init();
-        if ((exit_prg = !ensure_locked_storage())) {
+        if (SWTPM_NVRAM_Init() != TPM_SUCCESS) {
+            fuse_reply_err(req, EIO);
+        } else if ((exit_prg = !ensure_locked_storage())) {
             fuse_reply_err(req, EIO);
         } else if (in_bufsz != sizeof(ptm_setstate)) {
             struct iovec iov = { arg, sizeof(uint32_t) };
