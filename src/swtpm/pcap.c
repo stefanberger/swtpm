@@ -280,7 +280,8 @@ static int pcap_file_tcp_flags(struct pcap_state *ps, uint8_t flag)
 {
     struct packet packet;
 
-    pcap_packet_fill(&packet, true, 0, 0, ps);
+    if (pcap_packet_fill(&packet, true, 0, 0, ps) < 0)
+        return -1;
     packet.tcphdr.th_flags = flag;
     if (flag == TH_SYN)
         packet.tcphdr.th_ack = 0;
@@ -291,7 +292,8 @@ static int pcap_file_tcp_flags(struct pcap_state *ps, uint8_t flag)
 
     ps->cseq++;
 
-    pcap_packet_fill(&packet, false, 0, 0, ps);
+    if (pcap_packet_fill(&packet, false, 0, 0, ps) < 0)
+        return -1;
     packet.tcphdr.th_flags = flag | TH_ACK;
     calc_checksums(&packet, NULL, 0, ps);
 
@@ -300,7 +302,8 @@ static int pcap_file_tcp_flags(struct pcap_state *ps, uint8_t flag)
 
     ps->sseq++;
 
-    pcap_packet_fill(&packet, true, 0, 0, ps);
+    if (pcap_packet_fill(&packet, true, 0, 0, ps) < 0)
+        return -1;
     packet.tcphdr.th_flags = TH_ACK;
     calc_checksums(&packet, NULL, 0, ps);
 
