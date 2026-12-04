@@ -1112,6 +1112,8 @@ int main(int argc, char *argv[])
         if (tmp) {
             if (sscanf(tmp, "%zu", &buffersize) != 1 || buffersize < 1)
                 buffersize = 1;
+            if (buffersize > 16 * 1024)
+                buffersize = 16 * 1024;
         }
     } else {
         if (signal(SIGPIPE, SIG_IGN) == SIG_ERR) {
