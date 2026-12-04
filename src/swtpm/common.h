@@ -52,7 +52,7 @@ struct ctrlchannel;
 int handle_ctrlchannel_options(const char *options, struct ctrlchannel **cc,
                                uint32_t *mainloop_flag);
 struct server;
-int handle_server_options(const char *options, struct server **s);
+int handle_server_options(const char *options, struct server **c);
 int handle_locality_options(const char *options, uint32_t *flags);
 int handle_flags_options(const char *options, bool *need_init_cmd,
                          uint16_t *startupType, bool *disable_auto_shutdown);

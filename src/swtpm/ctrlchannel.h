@@ -46,7 +46,7 @@ struct ctrlchannel;
 struct libtpms_callbacks;
 struct mainLoopParams;
 
-struct ctrlchannel *ctrlchannel_new(int fd, bool isclient,
+struct ctrlchannel *ctrlchannel_new(int fd, bool is_client,
                                     const char *sockpath);
 int ctrlchannel_get_fd(struct ctrlchannel *cc);
 int ctrlchannel_get_client_fd(struct ctrlchannel *cc);

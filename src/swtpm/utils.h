@@ -63,7 +63,7 @@ typedef void (*sighandler_t)(int);
 
 int install_sighandlers(int pipefd[2], sighandler_t handler);
 void uninstall_sighandlers(void);
-int change_process_owner(const char *owner);
+int change_process_owner(const char *user);
 int do_chroot(const char *path);
 
 void tpmlib_debug_libtpms_parameters(TPMLIB_TPMVersion);
@@ -84,7 +84,7 @@ int json_get_submap_value(const char *json_input, const char *field_name,
                           const char *field_name2, char **value);
 int json_get_map_key_value(const char *json_input,
                            const char *key, char **value);
-int json_set_map_key_value(char **json_input,
+int json_set_map_key_value(char **json_string,
                            const char *key, const char *value);
 int json_get_array_entry_value(const char *json_input,
                                const char *field0_name,
@@ -98,7 +98,7 @@ gboolean strv_contains_all(const gchar *const*haystack, const gchar *const*needl
 size_t strv_remove(gchar **array, const gchar *toremove, ssize_t len,
                    gboolean freethem);
 typedef char *(*gencmpstr_t)(gchar *string, ssize_t *cmplen);
-size_t strv_dedup(gchar **array, gencmpstr_t strtrafo, gboolean freethem);
+size_t strv_dedup(gchar **array, gencmpstr_t gencmpstr, gboolean freethem);
 
 gchar **strv_extend(gchar **array, const gchar *const*append);
 

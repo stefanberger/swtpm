@@ -57,8 +57,8 @@ unsigned int check_ossl_algorithms_are_disabled(const gchar *const*algorithms,
 #define FIX_DISABLE_CONFIG          (1 << 2) /* fix by modifying openssl config (how?) */
 
 int check_ossl_fips_disabled_remove_algorithms(gchar ***algorithms,
-                                               gboolean check);
+                                               gboolean force);
 int check_ossl_fips_disabled_set_attributes(gchar ***attributes,
-                                            gboolean check);
+                                            gboolean force);
 
 #endif /* _SWTPM_CHECK_ALGOS_H_ */

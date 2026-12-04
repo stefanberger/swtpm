@@ -111,11 +111,11 @@ struct swtpm2 {
     const struct swtpm2_ops *ops;
 };
 
-struct swtpm12 *swtpm12_new(gchar **swtpm_prg_l, const gchar *tpm_state_path,
-                            const gchar *swtpm_keyopts, const gchar *logfile);
+struct swtpm12 *swtpm12_new(gchar **swtpm_exec_l, const gchar *state_path,
+                            const gchar *keyopts, const gchar *logfile);
 
-struct swtpm2 *swtpm2_new(gchar **swtpm_prg_l, const gchar *tpm_state_path,
-                         const gchar *swtpm_keyopts, const gchar *logfile,
+struct swtpm2 *swtpm2_new(gchar **swtpm_exec_l, const gchar *state_path,
+                         const gchar *keyopts, const gchar *logfile,
                          const gchar *json_profile, int json_profile_fd,
                          const gchar *profile_remove_disabled_param);
 

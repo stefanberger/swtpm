@@ -50,8 +50,8 @@ TPM_RESULT SWTPM_IO_Init(void);
 int SWTPM_IO_Accept(int server_fd);
 TPM_RESULT SWTPM_IO_Read(TPM_CONNECTION_FD *connection_fd,
                          unsigned char *buffer,
-                         uint32_t *paramSize,
-                         uint32_t buffer_size,
+                         uint32_t *bufferLength,
+                         uint32_t bufferSize,
                          struct pcap_state *ps);
 TPM_RESULT SWTPM_IO_Write(TPM_CONNECTION_FD *connection_fd,
                           const struct iovec *iovec,

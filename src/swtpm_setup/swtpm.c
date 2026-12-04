@@ -1292,7 +1292,7 @@ static int swtpm_tpm2_createprimary_rsa(struct swtpm *self, uint32_t primaryhand
 
 static int swtpm_tpm2_write_nvram(struct swtpm *self, uint32_t nvindex, uint32_t nvindexattrs,
                                   const unsigned char *data, size_t data_len, gboolean lock_nvram,
-                                  const char *purpose);
+                                  const char *certtype);
 
 /* Given a hash algo identifier, return the name of the hash bank */
 static const char *get_name_for_bank(uint16_t hashAlg) {
