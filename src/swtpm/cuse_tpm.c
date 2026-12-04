@@ -1086,8 +1086,6 @@ skip_process:
 
 cleanup:
     g_mutex_unlock(FILE_OPS_LOCK);
-
-    return;
 }
 
 /*

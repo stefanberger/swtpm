@@ -133,5 +133,4 @@ void SWTPM_PrintAll(const char *string, const char *indentation,
     else {
         logprintf(STDERR_FILENO, "%s null\n", string);
     }
-    return;
 }
