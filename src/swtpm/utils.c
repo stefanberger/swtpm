@@ -327,6 +327,9 @@ ssize_t writev_full(int fd, const struct iovec *iov, int iovcnt)
         }
     }
 
+    if (!bytecount)
+        return 0;
+
     if (numbufs == 1)
         return write_full(fd, iov[lastidx].iov_base, iov[lastidx].iov_len);
 
