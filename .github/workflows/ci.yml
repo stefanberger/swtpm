@@ -71,14 +71,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Run make clang-analyze
+      - name: Run make clang-analyze and make clang-tidy
         shell: bash
         run: |
           apt-get -y update
           apt-get -y install automake autoconf libtool pkg-config libssl-dev \
             make bash libtasn1-dev libglib2.0-dev \
             libjson-glib-dev libgmp-dev libseccomp-dev libfuse-dev \
-            clang git gcc
+            clang clang-tidy git gcc
           # The analyzed source code includes the libtpms header files
           git clone https://github.com/stefanberger/libtpms
           pushd libtpms
@@ -88,6 +88,7 @@ jobs:
           popd
           ./autogen.sh --with-openssl --prefix=/usr --with-cuse --disable-tests
           make clang-analyze
+          make clang-tidy
 
   test-distcheck:
     runs-on: ubuntu-24.04
