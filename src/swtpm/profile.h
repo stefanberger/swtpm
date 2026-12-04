@@ -14,6 +14,6 @@
 #include <glib.h>
 
 int profile_remove_fips_disabled_algorithms(char **json_profile,
-                                            gboolean check);
+                                            gboolean force);
 
 #endif /* _SWTPM_PROFILE_H_ */

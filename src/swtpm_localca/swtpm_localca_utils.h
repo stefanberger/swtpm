@@ -12,7 +12,7 @@
 
 #include <glib.h>
 
-gchar *get_config_value(gchar **config_file_lines, const gchar *varname, const gchar *fallback);
+gchar *get_config_value(gchar **config_file_lines, const gchar *configname, const gchar *fallback);
 int get_config_envvars(gchar **config_file_lines, gchar  ***env);
 
 int makedir(const char *dirname, const char *purpose);
