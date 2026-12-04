@@ -50,8 +50,8 @@ GThreadPool *pool;
 #if GLIB_MAJOR_VERSION >= 2
 # if GLIB_MINOR_VERSION >= 32
 
-GCond thread_busy_signal;
-GMutex thread_busy_lock;
+static GCond thread_busy_signal;
+static GMutex thread_busy_lock;
 #  define THREAD_BUSY_SIGNAL &thread_busy_signal
 #  define THREAD_BUSY_LOCK &thread_busy_lock
 
