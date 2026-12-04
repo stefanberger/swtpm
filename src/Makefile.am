@@ -26,6 +26,7 @@ tmpfiles_DATA = swtpm-tmpfiles.conf
 
 EXTRA_DIST = \
 	clang-analyze.mk \
+	clang-tidy.mk \
 	cppcheck.mk \
 	swtpm-sysusers.conf \
 	swtpm-tmpfiles.conf
@@ -42,4 +43,10 @@ clang-analyze:
 		$(MAKE) -C $$dir $(AM_MAKEFLAGS) $@ || exit 1; \
 	done
 
-.PHONY: cppcheck clang-analyze
+clang-tidy:
+	@for dir in $(SUBDIRS); do \
+		test "$$dir" = "selinux" && continue; \
+		$(MAKE) -C $$dir $(AM_MAKEFLAGS) $@ || exit 1; \
+	done
+
+.PHONY: cppcheck clang-analyze clang-tidy
