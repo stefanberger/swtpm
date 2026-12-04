@@ -42,4 +42,10 @@ clang-analyze:
 	@$(call clang_analyze,$(libswtpm_utils_la_CFLAGS),\
 		$(addprefix $(srcdir)/,$(filter %.c,$(libswtpm_utils_la_SOURCES))))
 
-.PHONY: cppcheck clang-analyze
+include $(top_srcdir)/src/clang-tidy.mk
+
+clang-tidy:
+	@$(call clang_tidy,$(libswtpm_utils_la_CFLAGS),\
+		$(addprefix $(srcdir)/,$(filter %.c,$(libswtpm_utils_la_SOURCES))))
+
+.PHONY: cppcheck clang-analyze clang-tidy

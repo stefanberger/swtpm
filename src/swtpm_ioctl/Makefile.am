@@ -43,4 +43,10 @@ clang-analyze:
 	@$(call clang_analyze,$(swtpm_ioctl_CFLAGS),\
 		$(addprefix $(srcdir)/,$(filter %.c,$(swtpm_ioctl_SOURCES))))
 
-.PHONY: cppcheck clang-analyze
+include $(top_srcdir)/src/clang-tidy.mk
+
+clang-tidy:
+	@$(call clang_tidy,$(swtpm_ioctl_CFLAGS),\
+		$(addprefix $(srcdir)/,$(filter %.c,$(swtpm_ioctl_SOURCES))))
+
+.PHONY: cppcheck clang-analyze clang-tidy

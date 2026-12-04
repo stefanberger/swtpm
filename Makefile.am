@@ -42,4 +42,7 @@ cppcheck:
 clang-analyze:
 	@cd src && $(MAKE) $(AM_MAKEFLAGS) $@
 
-.PHONY: selinux-install selinux-uninstall syntax-check cppcheck clang-analyze
+clang-tidy:
+	@cd src && $(MAKE) $(AM_MAKEFLAGS) $@
+
+.PHONY: selinux-install selinux-uninstall syntax-check cppcheck clang-analyze clang-tidy
