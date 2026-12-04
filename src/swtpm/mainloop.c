@@ -369,8 +369,14 @@ skip_process:
                 iov[1].iov_base = rbuffer;
                 iov[1].iov_len  = rlength;
 
-                SWTPM_IO_Write(&connection_fd, iov, ARRAY_LEN(iov),
-                               &mlp->ps);
+                if (SWTPM_IO_Write(&connection_fd, iov, ARRAY_LEN(iov),
+                                   &mlp->ps) != 0) {
+                    /* connection broke */
+                    SWTPM_IO_Disconnect(&connection_fd);
+                    if (mlp->flags & MAIN_LOOP_FLAG_USE_FD)
+                        mlp->fd = -1;
+                    break;
+                }
             }
 
             if (!(mlp->flags & MAIN_LOOP_FLAG_KEEP_CONNECTION)) {
