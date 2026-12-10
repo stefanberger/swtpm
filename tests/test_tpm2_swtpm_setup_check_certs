@@ -242,12 +242,12 @@ fi
 
 swtpm_setup_run "${WORKDIR}" "${USER_CERTSDIR}" "${TPM2_CREATEEK}" \
 	"rsa2048" "Public-Key: (2048 bit)" \
-	"ecc_nist_p256" "Public-Key: (256 bit)"
+	"ecc_nist_p256" "ASN1 OID: prime256v1"
 echo -e "Test 1: OK\n"
 
 swtpm_setup_run "${WORKDIR}" "${USER_CERTSDIR}" "${TPM2_CREATEEK}" \
-	"ecc_nist_p384" "Public-Key: (384 bit)" \
-	"ecc_nist_p521" "Public-Key: (521 bit)"
+	"ecc_nist_p384" "ASN1 OID: secp384r1" \
+	"ecc_nist_p521" "ASN1 OID: secp521r1"
 echo -e "Test 2: OK\n"
 
 swtpm_setup_run "${WORKDIR}" "${USER_CERTSDIR}" "${TPM2_CREATEEK}" \

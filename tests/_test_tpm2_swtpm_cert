@@ -115,7 +115,7 @@ fi
 
 check_cert "${cert}" "${PARAM_CERT_SIZES[$((TC++))]}" \
 	"Serial Number: 1 (0x1)" \
-	"Public-Key: (256 bit)" \
+	"ASN1 OID: prime256v1" \
 	"CA:FALSE" \
 	"Endorsement Key Certificate" \
 	"Key Agreement" \
@@ -158,7 +158,7 @@ fi
 
 check_cert "${cert}" "${PARAM_CERT_SIZES[$((TC++))]}" \
 	"Serial Number: 1 (0x1)" \
-	"Public-Key: (256 bit)" \
+	"ASN1 OID: prime256v1" \
 	"CA:FALSE" \
 	"Endorsement Key Certificate" \
 	"Key Agreement" \
@@ -275,7 +275,7 @@ fi
 
 check_cert "${cert}" "${PARAM_CERT_SIZES[$((TC++))]}" \
 	"Serial Number: 12 (0xc)" \
-	"Public-Key: (256 bit)" \
+	"ASN1 OID: prime256v1" \
 	"CA:FALSE" \
 	"Platform Attribute Certificate" \
 	"Key Agreement" \
