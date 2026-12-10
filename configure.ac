@@ -130,6 +130,10 @@ AS_CASE([$cryptolib],[openssl],
         [AC_DEFINE_UNQUOTED([HAVE_OPENSSL_FIPS_MODE_SET_API], 1,
             [whether FIPS_mode_set API is available])]
     )
+    AC_CHECK_FUNC([ASN1_STRING_get_length],
+        [AC_DEFINE_UNQUOTED([HAVE_OPENSSL_ASN1_STRING_GET_LENGTH_API], 1,
+            [whether ASN1_STRING_get_length API is available])]
+    )
     LIBS="$save_LIBS"
     ],
 )
