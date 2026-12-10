@@ -438,7 +438,11 @@ static int tpm2_extract_certificate_data(const gchar *certdata, size_t certdata_
         goto cleanup;
     }
 
-    ecd->id_len = min((size_t)ASN1_STRING_length(os), sizeof(ecd->id));
+    #if defined(HAVE_OPENSSL_ASN1_STRING_GET_LENGTH_API)
+        ecd->id_len = min(ASN1_STRING_get_length(os), sizeof(ecd->id));
+    #else
+        ecd->id_len = min((size_t)ASN1_STRING_length(os), sizeof(ecd->id));
+    #endif
     memcpy(ecd->id, ASN1_STRING_get0_data(os), ecd->id_len);
 
     serial = X509_get0_serialNumber(cert);
