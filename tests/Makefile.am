@@ -60,6 +60,7 @@ TESTS += \
 	test_tpm2_file_permissions \
 	test_tpm2_getcap \
 	test_tpm2_locality \
+	test_tpm2_handover_state \
 	test_tpm2_hashing \
 	test_tpm2_hashing2 \
 	test_tpm2_hashing3 \
@@ -78,6 +79,7 @@ TESTS += \
 	test_tpm2_save_load_state_da_timeout \
 	test_tpm2_save_load_state_locking \
 	test_tpm2_setbuffersize \
+	test_tpm2_smac_save_restore \
 	test_tpm2_volatilestate \
 	test_tpm2_wrongorder \
 	test_tpm2_probe \
@@ -159,6 +161,9 @@ EXTRA_DIST=$(TESTS) \
 	data/tpm2state4/tpm2-00.permall \
 	data/tpm2state5/signature.bin \
 	data/tpm2state5/tpm2-00.permall \
+	data/tpm2state9/tpm2-00.permall \
+	data/tpm2state9b/permanent.bin \
+	data/tpm2state9b/volatile.bin \
 	load_vtpm_proxy \
 	patches/0001-Deactivate-test-cases-accessing-rootcerts.txt.patch \
 	patches/0002-Implement-powerup-for-swtpm.patch \
@@ -200,6 +205,7 @@ EXTRA_DIST=$(TESTS) \
 	_test_tpm2_encrypted_state \
 	_test_tpm2_file_permissions \
 	_test_tpm2_getcap \
+	_test_tpm2_handover_state \
 	_test_tpm2_hashing \
 	_test_tpm2_hashing2 \
 	_test_tpm2_hashing3 \
@@ -216,6 +222,7 @@ EXTRA_DIST=$(TESTS) \
 	_test_tpm2_save_load_state_da_timeout \
 	_test_tpm2_save_load_state_locking \
 	_test_tpm2_setbuffersize \
+	_test_tpm2_smac_save_restore \
 	_test_tpm2_swtpm_bios \
 	_test_tpm2_volatilestate \
 	_test_tpm2_wrongorder \
