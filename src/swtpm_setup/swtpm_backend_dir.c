@@ -71,8 +71,10 @@ static int delete_statefiles(void *state)
         return 1;
     }
     while (1) {
-        const gchar *fn = g_dir_read_name(dir);
+        const gchar *fn;
 
+        errno = 0;
+        fn = g_dir_read_name(dir);
         if (fn == NULL) {
             if (errno != 0 && errno != ENOENT
 #ifdef __FreeBSD__
