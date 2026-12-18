@@ -203,6 +203,7 @@ gchar *print_as_hex(const unsigned char *input, size_t input_len)
 
     for (i = 0; i < input_len; i++)
         g_snprintf(&out[i * 2], 3, "%02x", input[i]);
+    out[input_len * 2] = '\0';
 
     return out;
 }
