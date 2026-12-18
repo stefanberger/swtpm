@@ -124,11 +124,13 @@ AS_CASE([$cryptolib],[openssl],
         [AC_DEFINE_UNQUOTED([HAVE_OPENSSL_FIPS_H], 1,
             [whether openssl/fips.h is available])]
     )
-    AC_CHECK_LIB(crypto,
-        [FIPS_mode_set],
+    save_LIBS="$LIBS"
+    LIBS="$LIBCRYPTO_LIBS $LIBS"
+    AC_CHECK_FUNC([FIPS_mode_set],
         [AC_DEFINE_UNQUOTED([HAVE_OPENSSL_FIPS_MODE_SET_API], 1,
             [whether FIPS_mode_set API is available])]
     )
+    LIBS="$save_LIBS"
     ],
 )
 
