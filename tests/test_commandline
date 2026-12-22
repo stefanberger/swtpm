@@ -103,6 +103,59 @@ fi
 echo "Test 1 passed"
 cleanup
 
+# Test 1b: test port and directory command line parameters; use log level 20
+#          and --daemon (issue #1208)
+TPMDIR="$(mktemp -d)" || exit 1
+PID_FILE=$TPMDIR/swtpm.pid
+LOG_FILE=$TPMDIR/swtpm.log
+exec 100<>"$LOG_FILE"
+
+$SWTPM_EXE socket \
+	-p $PORT \
+	--tpmstate "dir=$TPMDIR,mode=$FILEMODE" \
+	--pid "file=$PID_FILE" \
+	--log fd=100,level=20 \
+	--flags not-need-init \
+	--daemon \
+	${SWTPM_TEST_SECCOMP_OPT:+${SWTPM_TEST_SECCOMP_OPT}}
+exec 100>&-
+
+if wait_for_file "$PID_FILE" 3; then
+	echo "Error: ${SWTPM_INTERFACE} TPM did not write pidfile."
+	exit 1
+fi
+PID=$(cat "${PID_FILE}")
+if ! [[ ${PID} =~ ^[0-9]+$ ]]; then
+	echo "Test 1b failed: pidfile does not contain valid PID"
+	exit 1
+fi
+
+if ! ${SWTPM_BIOS} &>/dev/null; then
+	echo "Test 1b failed: ${SWTPM_BIOS} did not work"
+	exit 1
+fi
+
+filemode=$(get_filemode "${TPMDIR}/tpm-00.permall")
+if [ "$filemode" != "$FILEMODE" ]; then
+	echo "Filemode bits are wrong"
+	echo "Expected: $FILEMODE"
+	echo "Actual  : $filemode"
+	exit 1
+fi
+
+check_logfile_patterns_level_20 "$LOG_FILE"
+rm -f "$LOG_FILE"
+
+kill_quiet -SIGTERM "$PID" &>/dev/null
+if wait_process_gone "$PID" 2; then
+	kill_quiet -SIGKILL "$PID"
+	echo "Test 1b failed: TPM process did not terminate on SIGTERM"
+	exit 1
+fi
+
+echo "Test 1b passed"
+cleanup
+
 # Test 2: test port, directory and terminate command line parameters (-t)
 #         that causes the swtpm process to exit upon connection close
 TPMDIR="$(mktemp -d)" || exit 1
@@ -116,8 +169,8 @@ $SWTPM_EXE socket \
 PID=$!
 
 if wait_port_open $PORT $PID 4; then
-	echo "Test 1 failed: TPM did not open port $PORT"
-	exit
+	echo "Test 2 failed: TPM did not open port $PORT"
+	exit 1
 fi
 
 exec 20<&1-; exec 21<&2-
